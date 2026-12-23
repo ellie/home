@@ -1,5 +1,4 @@
 {% extends "base.html" %}
-{% import "macros.html" as m %}
 
 {% block content %}
 <div class="homepage">
@@ -18,97 +17,50 @@
       </ul>
     </div>
 
-    {% set notes_section = get_section(path="notes/_index.md") %}
-    {% if notes_section.pages | length > 0 %}
-    <div style="margin-bottom: 2rem;">
-      <div class="section-header">
-        <h2># notes</h2>
-        <span class="section-path">~/notes</span>
-      </div>
-      <ul class="post-list">
-        {% for page in notes_section.pages | slice(end=5) %}
-        <li>
-          <div>
-            <a href="{{ page.path }}" class="post-title">{{ page.title }}</a>
-            {{ m::tags(page=page) }}
-          </div>
-          {% if page.date %}
-          <span class="post-date">{{ page.date | date(format="%b %d, %Y") }}</span>
-          {% endif %}
-        </li>
-        {% endfor %}
-      </ul>
-      {% if notes_section.pages | length > 5 %}
-      <a href="/notes/" class="see-all">all notes &rarr;</a>
+    {% set notes = get_section(path="notes/_index.md") %}
+    {% set posts = get_section(path="posts/_index.md") %}
+    {% set writing = posts.pages | concat(with=notes.pages) | sort(attribute="date") | reverse %}
+    {% set titles = writing | group_by(attribute="title") %}
+    <div class="filters" role="group" aria-label="Filter writing" hidden>
+      {% for filter in ["all", "posts", "notes", "rides"] %}
+      <button type="button" data-filter="{{ filter }}" aria-pressed="{{ loop.first }}">{{ filter }}</button>
+      {% endfor %}
+    </div>
+    {% set year = "" %}
+    {% for entry in writing %}
+      {% set current = entry.date | date(format="%Y") %}
+      {% if year != current %}
+        {% if not loop.first %}</ul></section>{% endif %}
+        {% set_global year = current %}
+        <section class="year">
+          <h2># {{ year }}</h2>
+          <ul>
       {% endif %}
-    </div>
-    {% endif %}
-
-    {% set posts_section = get_section(path="posts/_index.md") %}
-    {% if posts_section.pages | length > 0 %}
-    <div style="margin-bottom: 2rem;">
-      <div class="section-header">
-        <h2># posts</h2>
-        <span class="section-path">~/posts</span>
-      </div>
-      <ul class="post-list">
-        {% for page in posts_section.pages | slice(end=10) %}
-        <li>
-          <div>
-            <a href="{{ page.path }}" class="post-title">{{ page.title }}</a>
-            {{ m::tags(page=page) }}
-          </div>
-          {% if page.date %}
-          <span class="post-date">{{ page.date | date(format="%b %d, %Y") }}</span>
-          {% endif %}
-        </li>
-        {% endfor %}
-      </ul>
-      {% if posts_section.pages | length > 10 %}
-      <a href="/posts/" class="see-all">all posts &rarr;</a>
-      {% endif %}
-    </div>
-    {% endif %}
-
-    {% set projects_section = get_section(path="projects/_index.md") %}
-    {% if projects_section.pages | length > 0 %}
-    <div style="margin-bottom: 2rem;">
-      <div class="section-header">
-        <h2># projects</h2>
-        <span class="section-path">~/projects</span>
-      </div>
-      <ul class="wiki-list">
-        {% for page in projects_section.pages %}
-        <li>
-          <a href="{{ page.path }}" class="wiki-link">
-            <span class="wiki-title">{{ page.title }}</span>
-            {{ m::tags(page=page) }}
-          </a>
-        </li>
-        {% endfor %}
-      </ul>
-    </div>
-    {% endif %}
-
-    {% set motorcycles_section = get_section(path="motorcycles/_index.md") %}
-    {% if motorcycles_section.pages | length > 0 %}
-    <div style="margin-bottom: 2rem;">
-      <div class="section-header">
-        <h2># motorcycles</h2>
-        <span class="section-path">~/motorcycles</span>
-      </div>
-      <ul class="wiki-list">
-        {% for page in motorcycles_section.pages %}
-        <li>
-          <a href="{{ page.path }}" class="wiki-link">
-            <span class="wiki-title">{{ page.title }}</span>
-            {{ m::tags(page=page) }}
-          </a>
-        </li>
-        {% endfor %}
-      </ul>
-    </div>
-    {% endif %}
+      {% set ride = entry.taxonomies.tags is defined and "motorcycle" in entry.taxonomies.tags %}
+      {% set kind = entry.components | first %}
+      <li data-kind="{{ kind }}{% if ride %} rides{% endif %}">
+        <time datetime="{{ entry.date }}">{{ entry.date | date(format="%b %d") }}</time>
+        <a href="{{ entry.path }}">{{ entry.title }}{% if ride %} 🏍{% endif %}{% if titles | get(key=entry.title) | length > 1 %} <small>/{{ kind }}</small>{% endif %}</a>
+      </li>
+      {% if loop.last %}</ul></section>{% endif %}
+    {% endfor %}
+    <script>
+      const filters = document.querySelector('.filters');
+      filters.hidden = false;
+      filters.addEventListener('click', event => {
+        const filter = event.target.dataset.filter;
+        if (!filter) return;
+        for (const button of filters.children) {
+          button.setAttribute('aria-pressed', button.dataset.filter === filter);
+        }
+        for (const year of document.querySelectorAll('.year')) {
+          for (const row of year.querySelectorAll('li')) {
+            row.hidden = filter !== 'all' && !row.dataset.kind.split(' ').includes(filter);
+          }
+          year.hidden = !year.querySelector('li:not([hidden])');
+        }
+      });
+    </script>
   </div>
 
   <div class="side-col">

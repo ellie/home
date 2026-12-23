@@ -1,0 +1,12 @@
+# Ellie Huxtable
+
+> Personal notes, essays and motorcycle trips by Ellie Huxtable, software engineer and founder of Atuin.
+
+{% if term %}## {{ term.name }}
+
+{% for p in pages %}- [{{ p.title | safe }}]({{ p.permalink | safe }})
+{% endfor %}{% else %}{% for name in ["posts", "notes", "projects", "motorcycles"] %}{% set section = get_section(path=name ~ "/_index.md") %}## {{ section.title }}
+
+{% for p in section.pages %}- [{{ p.title | safe }}]({{ p.permalink | safe }}){% if p.date %}: {{ p.date | date(format="%Y-%m-%d") }}{% endif %}
+{% endfor %}
+{% endfor %}{% endif %}
