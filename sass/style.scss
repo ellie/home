@@ -120,6 +120,7 @@ header {
   }
 
   nav {
+    flex-wrap: wrap;
     display: flex;
     gap: 1rem;
     margin-top: 0.25rem;
@@ -1439,4 +1440,36 @@ footer {
       }
     }
   }
+}
+.filters:not([hidden]) {
+  display: flex;
+  gap: 1rem;
+  border-bottom: 1px solid #8885;
+
+  button {
+    background: none;
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+    padding: .3rem 0;
+    border: none;
+    border-bottom: 2px solid transparent;
+    &[aria-pressed="true"] { border-color: currentColor; }
+  }
+}
+
+.year {
+  margin: 1.4rem 0 2rem;
+  h2 { font-size: 1.1rem; margin-bottom: .4rem; }
+  ul { list-style: none; padding: 0; }
+  li:not([hidden]) {
+    display: grid;
+    grid-template-columns: 4.5rem minmax(0, 1fr);
+    align-items: baseline;
+    padding: .3rem 0;
+    line-height: 1.45;
+  }
+  time, small { font-size: .85rem; opacity: .8; }
+  a { color: inherit; overflow-wrap: anywhere; }
+  a:hover { text-decoration: underline; text-underline-offset: 3px; }
 }
